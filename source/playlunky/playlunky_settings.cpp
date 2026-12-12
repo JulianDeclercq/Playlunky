@@ -117,6 +117,7 @@ void PlaylunkySettings::WriteToFile(std::string settings_file) const
         KnownCategory{ { "bug_fixes" }, {
                                             KnownSetting{ .Name{ "missing_thorns" }, .DefaultValue{ "true" }, .Comment{ "Adds textures for the missing jungle thorns configurations" } },
                                             KnownSetting{ .Name{ "missing_pipes" }, .DefaultValue{ "false" }, .Comment{ "May cause issues in multiplayer. Adds textures for the missing sunken city pipes configurations and makes those pipes work, some requiring user input" } },
+                                            KnownSetting{ .Name{ "online_level_start_stall" }, .DefaultValue{ "true" }, .Comment{ "Fixes online levels sometimes stalling at the start, until you alt-tab, when the game runs above 60 fps" } },
                                         } },
         KnownCategory{ { "key_bindings" }, {
                                                KnownSetting{ .Name{ "console" }, .DefaultValue{ "0xc0" }, .Comment{ "Default 0xc0 == ~ for US" } },

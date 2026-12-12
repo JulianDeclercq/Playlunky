@@ -274,6 +274,29 @@ bool BugFixesInit(const PlaylunkySettings& settings,
             LogError("Could not fix pipes: {}", error);
         }
     }
+
+    if (settings.GetBool("bug_fixes", "online_level_start_stall", true))
+    {
+        // When all players are ready at an online level start the game sets its update clock to `now + frame_time`,
+        // but it repeats that every rendered frame while the clock is ahead. Above 60 fps the next frame always comes
+        // before that time so the update never runs. Setting it to `now - frame_time` lets the next frame update.
+        constexpr std::string_view g_ClockResetPattern{ "\x45\x39\xd8\x75\x13\x66\x41\x0f\x28\xc0\xf2\x0f\x58\xc1\xf2\x0f\x11\x05" };
+        if (char* clock_reset = (char*)SigScan::FindPattern("Spel2.exe", g_ClockResetPattern, true))
+        {
+            char* addsd_opcode = clock_reset + 12;
+            DWORD old_protect;
+            if (VirtualProtect(addsd_opcode, 1, PAGE_EXECUTE_READWRITE, &old_protect))
+            {
+                *addsd_opcode = '\x5c'; // addsd -> subsd
+                VirtualProtect(addsd_opcode, 1, old_protect, &old_protect);
+                FlushInstructionCache(GetCurrentProcess(), addsd_opcode, 1);
+            }
+        }
+        else
+        {
+            LogError("Could not fix online level start stall, game code was not found");
+        }
+    }
     return true;
 }
 void BugFixesCleanup()
